@@ -28,5 +28,16 @@ window.lelelilo_page = {
   buzz(pattern) { try { navigator.vibrate?.([...pattern]); } catch { /* not this phone */ } },
   keep(text) { try { localStorage.setItem(KEY, text); } catch { /* private: this visit only */ } },
   kept() { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } },
+  anew() {
+    try {
+      const last = +sessionStorage.getItem('anew') || 0;
+      sessionStorage.setItem('anew', Date.now());
+      if (Date.now() - last < 15000) return false;
+    } catch { return false; }
+    const go = () => { if (!document.hidden) { removeEventListener('visibilitychange', go, true); location.reload(); } };
+    addEventListener('visibilitychange', go, true);
+    go();
+    return true;
+  },
   safe() { const s = getComputedStyle(edge); return [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(v => parseFloat(v) || 0); },
 };
